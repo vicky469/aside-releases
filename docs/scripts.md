@@ -2,7 +2,21 @@
 
 Enable **Scripts** in Aside settings, then select **🛠️ Scripts** beside the sidebar pin. **Run once** executes a script on demand; **Events** runs scripts when matching notes are created, modified, or renamed; **Scheduled** manages runs on the connected server. Opening a tab never runs a script.
 
-In the index sidebar, use **Choose files** to search and select multiple vault files, then **Run on N files**. Each script processes the selected files one at a time through the configured local or remote runner. File selection overrides the catalog's default target for that batch. Each file has a queued, running, succeeded, or failed result; a failure does not stop the remaining files. **Retry** reruns only that failed file. Selection and results last for the current plugin session; scheduled runs continue to use their catalog targets.
+In a note sidebar, **Run once** uses the current file. Use **Choose files** from any sidebar to search and select individual vault files, then **Run on N files**. **Use this file** returns to the current note; the Index requires an explicit file selection. Each script processes the selected files one at a time through the configured local or remote runner. Manual runs use those files, regardless of the catalog target. Each file has a queued, running, succeeded, or failed result; a failure does not stop the remaining files. **Retry** reruns only that failed file. Selection and results last for the current plugin session; scheduled runs continue to use their catalog targets. Scripts still validate their supported input types; choosing a file does not infer another source or expand a folder.
+
+**Output folder** is optional. Type a vault-relative existing folder or use **Browse**; `.` selects the vault root. Leave it empty for the script’s default. The same folder is passed to every selected input, while the script keeps responsibility for filenames and collisions. Retry retains that attempt’s output folder even if you change the controls. Scripts that do not support a chosen destination report an error before running.
+
+Run output and errors can be selected and copied. Use the **Copy output** or **Copy error** icon to copy the displayed diagnostic or result, including line breaks. These controls are available in Run once, Scheduled and expanded History entries.
+
+## Sharing scripts across local vaults
+
+On desktop, enable **Sync scripts across vaults** in Aside's Scripts settings. This is one setting for the device. New and updated scripts from any registered local vault with Aside installed propagate to the others after their contents remain unchanged for three seconds. Closed vaults participate too, while at least one Aside instance is running; missed changes are checked after Obsidian restarts. No account or remote Sync connection is needed.
+
+Sharing includes executable `.mjs`, `.js`, and `.cjs` files directly in `🛠️ scripts/`, matching tests in `tests/`, and the name, description, entrypoint and return type from the primary automation record. Each vault keeps its own record IDs, targets, filters, schedules, event rules, history, notes and Base layout. Receiving a script does not turn on its event rules or schedules. Credential files, caches and other files are excluded.
+
+If existing copies differ, or two vaults edit the same shared version independently, Aside preserves both and pauses sharing for that script. Choose **Resolve conflicts** in settings, select the script, then select the vault version to use everywhere. The choice is rejected if those versions change while the picker is open. Replaced files are retained as hidden backups beside the originals, with recovery records in the device-local sharing store. Deletions are not propagated; renaming a script shares its new path and leaves old copies in other vaults. Disabling sharing keeps all existing files.
+
+Interrupted writes are recovered before the next scan. If Obsidian exited while holding the sharing lock, sharing pauses with recovery instructions in settings; close Obsidian before removing that stale lock. Existing scripts and the recovery journal remain intact.
 
 ## Event rules
 
@@ -12,21 +26,19 @@ For YouTube transcript cleanup, select `clean-youtube-transcript`, choose **File
 
 Event detection runs while this vault is open in Obsidian and Scripts is enabled. Only Markdown notes are watched; script/catalog files, `Scripts.md`, and the derived Aside index are excluded. Existing notes are not replayed on startup. Creation rules allow 30 seconds for an importer to add matching properties, running each matching rule once for that creation. Rapid changes are debounced, runs are processed sequentially, and the script's writes to its target are suppressed to prevent loops. Avoid scripts that create or modify other notes matching the same rule: those notes produce their own events. Missed events are not replayed after reopening Obsidian. Each open device detects events independently, so enable automation on only one device when duplicate processing would matter.
 
-Rules are separate catalog records, so adding a trigger does not change the script's manual or scheduled settings. The latest result for each rule and file, including successful void runs and errors, appears in Events for the current session (up to 100 rule/file pairs). **Last run** remains stored in the catalog. A failure does not prevent processing later files. Newly generated `Scripts.base` files include an Events view; existing customized Bases are preserved, and all rules can be edited from the Events sidebar.
+The first event shares the script's primary catalog record; additional events have their own records. Event filters are independent of manual and scheduled filters, so adding a trigger does not change those settings. The latest result for each rule and file, including successful void runs and errors, appears in Events for the current session (up to 100 rule/file pairs). **Last run** remains stored in the catalog. A failure does not prevent processing later files. Newly generated `Scripts.base` files include an Events view; existing customized Bases are preserved, and all rules can be edited from the Events sidebar.
+
+Local source filters resolve the note's domain from its `source` URL, falling back to `url`. Aside uses the first valid HTTP(S) URL, lowercases its hostname and removes a leading `www.` and trailing dot while preserving other subdomains. For example, `https://www.youtube.com/watch?...` matches `youtube.com` without a `source_type` property. Notes without a valid source URL keep matching existing `source_type` labels. The Events picker uses the same resolution and updates when the source domain changes. No Source types Base is created or required.
 
 ## Catalog and timezone
 
-**Open catalog** creates or opens `🛠️ scripts/Scripts.md`, which embeds `🛠️ scripts/Scripts.base`. Its frontmatter owns the shared scheduling timezone. Existing root-level catalog files move into `🛠️ scripts` when the catalog opens; customized contents are retained:
-
-```yaml
----
-timezone: Asia/Shanghai
----
-```
+**Open catalog** opens `🛠️ scripts/Scripts.base` directly. Run once, Events, Scheduled and All scripts are native Base views of the same records. Configure the shared scheduling timezone in Aside settings.
 
 The initial timezone comes from the device when the catalog is first created. It is then fixed until you edit it; travelling or opening the vault on another device does not change scheduling. A daily `09:00` means 09:00 in this timezone. Interval schedules use elapsed minutes. Daily times skipped by daylight saving do not run that day; repeated times run once.
 
-The Base edits Markdown records in `🛠️ scripts/catalog/`. Registered local scripts receive a record with `return_type: data`, `run_once: true`, and no enabled schedule. Existing server jobs are imported when Scheduled opens; their IDs, targets, intervals, and enabled state are retained. Apply schedules attaches imported jobs to their catalog records. Existing agent-backed scripts retain their separate prompt-preparation contract.
+The Base edits Markdown configuration records in `🛠️ scripts/automation/` (for example, `automation/clean.md`). Executable scripts stay directly in `🛠️ scripts/` (`clean.mjs`), and tests stay in `tests/`. `Scripts.base` remains at the top level. Only records with `script_id` appear; ordinary notes and test folders are excluded. `/create-script` and `/update-script` share this layout: find the existing record by script path, preserve its ID, event rules, schedules and notes, and create an automation record only when no record exists. Legacy records are updated in place until Aside safely migrates them.
+
+Each script normally has one readable record such as `compact-images.md`, shared across the views. Additional event conditions use readable rule records. Registered local scripts receive a record with `return_type: data`, `run_once: true`, and no enabled schedule. Existing server jobs are imported when Scheduled opens; their IDs, targets, intervals, and enabled state are retained. Apply schedules attaches imported jobs to their catalog records. Existing agent-backed scripts retain their separate prompt-preparation contract.
 
 | Property | Meaning |
 | --- | --- |
@@ -34,19 +46,27 @@ The Base edits Markdown records in `🛠️ scripts/catalog/`. Registered local 
 | `name`, `description` | Script identity and purpose. |
 | `script` | Registered executable path under `🛠️ scripts/`. |
 | `return_type` | `void` or `data`. |
-| `entrypoint` | `cli` for existing command-line scripts; `run` for exported functions. Editable in All scripts. |
+| `entrypoint` | `cli` for existing command-line scripts; `run` for exported functions. Editable in the record properties. |
 | `run_once` | Whether the script appears in Run once. |
-| `source_type`, `category` | Sidebar visibility filters and event-rule conditions. Empty means all notes. They do not change execution targets. |
+| `source_type`, `category` | Manual visibility and schedule filters. Empty means all notes. They do not change execution targets. |
 | `event` | `none` (default), `file-created`, `file-modified`, or `file-renamed`. |
 | `event_enabled` | Whether this event rule is active; missing defaults to false. |
+| `event_source_type`, `event_category` | Event-only conditions. Blank means all notes; old records without these fields fall back to `source_type` and `category`. |
+| `catalog_kind` | Internal record role: `script` or additional `rule`. |
 | `event_folder` | Optional folder filter for event rules, including descendants. |
-| `target` | Default vault-relative note/folder path. `.` uses the current note for note-sidebar Run once, or the whole vault for scheduled runs. Index batches use the explicitly selected files. |
+| `target` | Vault-relative note/folder path for scheduled runs; `.` means the whole vault. Run once uses the current file or explicitly selected files instead. |
 | `schedule` | `manual`, `interval`, or `daily`. |
 | `interval_minutes` | Whole minutes between interval runs, from 1 to 525600. |
 | `at` | Daily time, quoted as `"09:00"`. |
 | `schedule_enabled` | Whether the configured schedule is active. Paused schedules stay visible. |
 | `last_run` | Automatically recorded UTC start datetime, including attempts that fail. |
 | `last_run_display` | Automatically formatted **Last run** table value in the shared timezone. |
+
+Existing generated record names are migrated automatically when safe. Compatible first-event records are folded into their primary, and identical enabled rules are consolidated. Customized record bodies/properties and incompatible contracts stay separate. Old paths/IDs are retained as internal aliases, latest run times are preserved, and retired records go to Obsidian trash; durable History is untouched. Customized Base layouts are retained while Events filter references are updated.
+
+Configuration records in the parent folder or former `scripts/` and `catalog/` subfolders migrate into `automation/`. Executables, tests and ordinary Markdown documentation stay in place. The Base preserves customized views and hidden columns, including Source type. Existing filenames are retained when available; collisions get a numeric suffix. Old references are kept as aliases and only empty legacy folders are removed.
+
+Vaults with a configured sync server migrate only after both classic jobs and remote schedules are confirmed empty (or both remote routes are unsupported on a classic-only server). Existing jobs, paused jobs, an offline server, or unknown compatibility defer migration to preserve saved paths and approvals on older servers. Deferred catalogs retain legacy separate event records and filter fields until a safe migration is possible. Classic automation servers must also run the matching server update before accepting new schedules whose configuration records use the automation folder.
 
 The display property is maintained separately because native Base date formatting follows the viewing device. Neither Last run field should be edited manually. Before the first run both are blank. Changing the shared timezone updates the display without changing the stored instant.
 
@@ -67,4 +87,12 @@ Declare `return_type: data` for text, finite numbers, objects, arrays, or null. 
 
 Throw an `Error` when a script fails. A top-level `true` or `false` return is rejected; booleans inside structured data are allowed. Failed run cards remain available for inspection/retry. Local processes and scheduled jobs retain their existing time and output limits.
 
+To support a chosen destination, export `const supportsOutputFolder = true` and accept `outputFolder` in `run({ vaultPath, targetPath, outputFolder })`. It is an optional absolute path to an existing folder inside the vault. Honor it for all generated documents and resolve relative asset links from the resulting document location. Keep your existing output behavior when it is absent. Legacy CLI and agent scripts cannot accept this option. Local and remote exported-function execution share the same path and capability checks; remote workers must be updated alongside the client to accept this request field.
+
 Existing records default to `entrypoint: cli`, which launches legacy command-line scripts directly. This preserves their main-entry guards and prevents double execution: the target is still `process.argv[2]`, and the working directory is the vault root. For `data`, stdout supplies the result; for `void`, successful completion has no retained output. A nonzero process exit reports failure. Bare boolean stdout is rejected as a success/failure signal.
+
+## History
+
+Open **Automation → History** to see script and automation runs, newest first. The tab remains available even if a catalog record is invalid. Each row shows the script, target, time and date, with a status icon on the left; expand it for the result, error and duration. A note sidebar shows only that file’s runs. The Index shows vault-wide history.
+
+Manual and event runs are stored locally, including successful runs with no output. History retains the latest 500 completed local automation runs plus active runs; long output is truncated. Comment-script history uses existing saved run records, and scheduled history loads from the connected server. Local automation that ran before history was introduced cannot be reconstructed. Server history can be unavailable offline without hiding local records.
