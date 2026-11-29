@@ -1,8 +1,8 @@
 # Agents and Scripts
 
-Aside supports local agents and reusable scripts in desktop Obsidian with a filesystem-backed vault. It can invoke Codex, Claude Code, Cursor, Gemini, and DeepSeek through local CLIs. Aside bundles none of those CLIs and has no agent service of its own. The `@deepseek` mention uses your configured OpenCode CLI and the model selected there, so the label does not guarantee that the active model is DeepSeek.
+Aside supports local agents and reusable scripts in desktop Obsidian with a filesystem-backed vault. It can invoke Codex, Grok, Kimi, Claude Code, Gemini, and DeepSeek through local CLIs. Aside bundles none of those CLIs and has no agent service of its own. The `@deepseek` mention uses your configured OpenCode CLI and the model selected there, so the label does not guarantee that the active model is DeepSeek.
 
-Scripts are an optional advanced capability. Scripts defaults on when an agent is available; a saved on/off choice takes precedence. See [Optional agents and scripts](README.md#optional-agents-and-scripts) for how existing script usage affects the default. Ordinary agent replies do not require Scripts.
+Scripts are an optional advanced capability. Scripts defaults on when an agent is available; a saved on/off choice takes precedence. See [Optional Advanced Capabilities](README.md#optional-advanced-capabilities) for how existing script usage affects the default. Ordinary agent replies do not require Scripts.
 
 ## Security
 
@@ -19,22 +19,26 @@ Agent prompts include the saved side-note request, relevant source-note context,
 Aside starts agent transports headlessly with non-interactive, permission-affecting flags and protocol settings:
 
 - The Codex app-server is a resident transport when compatible. It sets `approvalPolicy` to `never`, uses the `workspace-write` sandbox, and lists the run working directory plus, when distinct, the vault root as writable roots. Its one-shot fallback runs with `-s workspace-write`; Aside adds the vault root with `--add-dir` when needed.
+- Grok receives `--always-approve` and uses the vault root as its single working directory. Aside does not pass `--add-dir`, which some Grok backends reject during request setup. Install Grok Build and sign in with `grok login` before using `@grok`.
+- Kimi uses `kimi acp` with a fresh session for each request, including direct execution. Install [Kimi Code CLI](https://moonshotai.github.io/kimi-code/) with ACP support and run `kimi login` before using `@kimi`. Aside keeps Kimi's configured account, model, and permission rules; it does not enable `--auto` or `--yolo`. Tool approval requests are cancelled by the headless client. Image attachments use native ACP image blocks when supported.
 - Claude Code receives `--allowedTools WebSearch,Bash,Read,Write,Edit,Glob,Grep`.
-- Cursor receives `--force --trust --sandbox enabled`, using the workspace plus a vault `--add-dir` when needed.
+- Cursor is temporarily hidden from suggestions and selectors; existing mentions and replies are preserved. Its retained runtime receives `--force --trust --sandbox enabled`, using the workspace plus a vault `--add-dir` when needed.
 - Gemini uses ACP as a resident transport when compatible and receives `--skip-trust --sandbox --approval-mode yolo` with the vault directory.
 - `@deepseek` uses OpenCode ACP as a resident transport when compatible. Its one-shot fallback uses OpenCode `run --auto` with OpenCode's selected model.
 
 Do not rely on normal interactive approval prompts. Review the CLI and provider settings, plus any sensitive note context, before invoking an agent.
 
-Agent transports start lazily on first use. A compatible Codex app-server resident transport stays warm and idle between runs. Gemini ACP is resident when compatible, and OpenCode ACP is resident when compatible. Claude Code, Cursor, and incompatible versions remain one-shot.
+Agent transports start lazily on first use. A compatible Codex app-server resident transport stays warm and idle between runs. Kimi uses ACP; Gemini ACP and OpenCode ACP are resident when compatible. Grok, Claude Code, Cursor, and incompatible versions remain one-shot.
 
 Every invocation creates a fresh logical session, including retries and runs that share a resident transport; warm transport reuse is not persistent model memory. Aside supplies the saved note and thread context again for each invocation. An idle transport makes no inference calls and consumes no model tokens, but it retains small, non-zero device resources such as memory and process handles until Aside unloads or the transport exits or is restarted after a failure.
+
+Aside never selects or resumes provider conversation history. Codex uses ephemeral threads or `exec --ephemeral`; Claude Code uses `--no-session-persistence`. Other CLIs can keep their own history on disk, even though Aside starts each request fresh; Aside does not claim to disable provider storage when the CLI has no supported option for it.
 
 Ordinary `@codex` requests and agent-backed Codex script runs use the shared runtime. This changes process and connection reuse only: the global Default, independent reply cards, and local-only script behavior remain the same.
 
 ## Ask an Agent
 
-Install and sign in to the local CLI you want to use first. In a side note, type `@codex`, `@claude`, `@cursor`, `@gemini`, or `@deepseek` with your request, then save the note. The CLI uses its configured account and model when Aside does not override them, but Aside supplies non-interactive execution and permission-affecting flags. Normal interactive approval behavior is not guaranteed.
+Install and sign in to the local CLI you want to use first. In a side note, type `@codex`, `@grok`, `@kimi`, `@claude`, `@gemini`, or `@deepseek` with your request, then save the note. The CLI uses its configured account and model when Aside does not override them, but Aside supplies non-interactive execution and permission-affecting flags. Normal interactive approval behavior is not guaranteed.
 
 Turn on **Settings → Aside → Sidebar → Enable agents** to show agent filters, suggestions, and actions. Turning it off hides agent controls; existing replies remain normal entries in the All view. Scripts have their own enable toggle.
 
@@ -79,7 +83,7 @@ Use **Generate** on a local script reply to run the latest version against the c
 - Filenames cannot contain spaces. The filename without its extension becomes the command: `clean-citations.mjs` becomes `/clean-citations`.
 - Hidden files and filename stems ending in `.test` or `.spec` are ignored.
 - Command names are matched case-insensitively. Duplicate names are not runnable.
-- Aside's built-in names are reserved and not runnable as scripts, including `todo`, `codex`, `claude`, `cursor`, `gemini`, `deepseek`, `create-script`, `update-script`, and `pdf-to-markdown`.
+- Aside's built-in names are reserved and not runnable as scripts, including `todo`, `codex`, `grok`, `kimi`, `claude`, `cursor`, `gemini`, `deepseek`, `create-script`, `update-script`, and `pdf-to-markdown`.
 
 Aside keeps the live script registry current when eligible files are created, renamed, or deleted.
 
@@ -88,6 +92,37 @@ Aside keeps the live script registry current when eligible files are created, re
 The **🛠️ Scripts** control beside the sidebar pin opens the automation tabs. **Open catalog** opens `🛠️ scripts/Scripts.base` directly, with views for manual runs, event rules, schedules, and all scripts. Executable scripts stay in `🛠️ scripts/`; their Markdown configuration records live in `🛠️ scripts/automation/`. Set the shared scheduling timezone in Aside settings. See [Scripts catalog and scheduling](docs/scripts.md) for the properties, migration behavior, and schedule approval workflow.
 
 Local scripts declare `return_type: void` or `return_type: data` in their catalog record. For exported functions, set `entrypoint: run` and export `run({vaultPath, targetPath})` or a default function; existing scripts default to `entrypoint: cli`. Return nothing for `void`, return JSON-compatible data for `data`, and throw an Error for failure. Top-level boolean returns are invalid. A successful `void` run removes its result card while retaining its definition, schedule, and Last run, except index file batches retain a per-file success status. See [Scripts](docs/scripts.md) for multi-file Run once selection. Legacy command-line scripts remain supported.
+
+## Migrate Legacy Agent Scripts
+
+The migration utility is repository maintenance code, not shipped plugin behavior, and it never runs inside Obsidian. Run it from an Aside source checkout with an explicit filesystem-backed vault path. Start with the dry-run, review every entry, and use `--apply` only after the proposed changes are correct:
+
+```sh
+node scripts/migrate-agent-vault-scripts.mjs --vault "/path/to/vault" --dry-run
+node scripts/migrate-agent-vault-scripts.mjs --vault "/path/to/vault" --apply
+```
+
+The utility scans only direct eligible files in the vault's `🛠️ scripts/` folder and does not recurse. It recognizes these deliberately bounded legacy command shapes:
+
+- Codex: `codex exec`
+- Claude Code: `claude -p` or `claude --print`
+- Cursor: `agent -p`
+- Gemini: `gemini -p` or `gemini --prompt`
+- OpenCode: `opencode run`
+
+Recognition is conservative: refusal is safer than a speculative rewrite, so the analyzer refuses uncertain control flow, dynamic commands, ambiguous prompts, unsupported side effects, response-dependent work, and collisions; it does not guess. A supported rewrite keeps task-specific prompt preparation, removes provider and process plumbing, adds the Aside agent-script contract, and normalizes a `.js` or `.cjs` script to `.mjs` without changing its slash-command name.
+
+Both `--dry-run` and `--apply` runtime-validate every convertible rendered module. Validation spawns Node, imports the rendered module and its dependencies, and calls `prepare` with a validation request, using the vault root as the working directory and the inherited environment. Dry-run means no migration transaction writes; it is not side-effect-free and does execute trusted module code. Run only trusted scripts and dependencies because they can read, change, or transmit anything the local account can access.
+
+The report groups scripts as `changed`, `unchanged`, `skipped`, and `failed`. An analyzer refusal is `skipped`; an unsupported or ambiguous paired test, destination collision, or validation, planning, or apply problem is `failed`. Each file set is isolated, so unrelated valid file sets may still change when another one fails. Any failed entry or warning makes the command exit with code 1, even when some changed outputs were installed. Inspect `changed`, `failed`, `warnings`, and any `recoveryPath`, then rerun a dry-run before proceeding.
+
+With `--apply`, each script and its paired tests use transactional per-file-set replacement with no-clobber staged and quarantine moves. A pre-commit failure attempts a complete rollback before commit. An incomplete rollback preserves and reports recovery evidence, including a `recoveryPath` or durability uncertainty when available. The files in a set are moved separately, not swapped as one indivisible filesystem operation.
+
+Paired test handling covers both test and spec companions: it renames them with the script and updates imports that resolve to the old script filename. Specifically, matching direct `tests/<script>.test.*` and `tests/<script>.spec.*` files are renamed to `.mjs`. An unsupported or ambiguous paired test fails with the whole script file set unchanged. CommonJS paired tests and `.js` tests without positive static ESM syntax are reported as failed and require manual migration.
+
+After applying, run the migrated paired tests and inspect the vault diff. The operation is idempotent: a second dry-run reports zero pending changes for successfully migrated scripts. Handle refused scripts manually or leave them unchanged; the utility intentionally supports only the documented shapes.
+
+Treat both the legacy files and generated modules as trusted local code. Sensitive local content read by a script can enter its prepared prompt and reach the selected CLI and model provider. Review the generated prompt construction and the security guidance above before running a migrated script.
 
 ## Agent-Backed Script Contract
 
@@ -135,3 +170,9 @@ Before registration and launch, Aside uses the source hash and contract inspecti
 ### Custom Context compatibility
 
 Custom Context sources currently run local scripts only. The Context script picker excludes agent-backed scripts; if an existing source is converted to an agent-backed script, select a local script for that source. Run agent-backed scripts as `/script-name` in an Aside thread, using the Default agent from Settings.
+
+## Local vault builds
+
+`npm run build` validates the production build, then automatically runs `dev:install-all`. The installer discovers registered Obsidian vaults plus vaults under `~/Obsidian`, updates only existing Aside installations, verifies all three artifacts byte for byte, and reloads open vaults. Vault settings and plugin data are preserved. Machines without local Aside vaults skip installation.
+
+Use `npm run dev:install-all` to repeat the sync, or `npm run dev:install-built -- --vault "/path/to/vault"` for an explicit installation. `dev:build-reload` is an alias for the full build. The development watcher remains scoped to its configured vault; run the full build after a change to update every vault.

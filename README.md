@@ -6,8 +6,22 @@
 Aside
 </p>
 <p align="center">
-  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.115">
-    <img src="https://img.shields.io/badge/release-2.0.115-22c55e?style=flat-square" alt="Latest release">
+  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.116">
+    <img src="https://img.shields.io/badge/release-2.0.116-22c55e?style=flat-square" alt="Latest release">
+  </a>
+</p>
+<p align="center">
+  <a href="https://obsidian.md">
+    <img src="https://img.shields.io/badge/Obsidian-API-7c3aed?style=flat-square&logo=obsidian&logoColor=white" alt="Obsidian API">
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <img src="https://img.shields.io/badge/TypeScript-language-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  </a>
+  <a href="https://codemirror.net/">
+    <img src="https://img.shields.io/badge/CodeMirror-editor-0ea5e9?style=flat-square" alt="CodeMirror">
+  </a>
+  <a href="https://lezer.codemirror.net/">
+    <img src="https://img.shields.io/badge/Lezer-parser-f59e0b?style=flat-square" alt="Lezer">
   </a>
 </p>
 <table>
@@ -26,12 +40,15 @@ Aside is a tool for thought. Add side notes to your Obsidian files, connect idea
 
 ## Features
 
-- **Comment beside your notes.** Add page notes to files, or attach comments to Markdown selections, Canvas cards, and Excalidraw elements.
+- **Comment beside your notes.** Add page notes to files, or attach comments to Markdown selections, Canvas cards, and Excalidraw elements or groups.
 - **Keep the full comment list available.** Selecting annotated Markdown highlights its comment without hiding other cards. Comment links reveal the requested entry, and clicking a sidebar card reveals its source while keeping the list available for editing and rearranging.
 - **Preview comments in Canvas.** Paste an Aside comment link on its own line in a text card to see its current content automatically. Double-click edits the Canvas card; **Open source** opens the original comment. No extra setup is needed.
+- **Preview linked comments in notes.** Paste an Aside comment URI on its own line to display its current selected passage and comment in Reading view or Live Preview. Move the cursor onto the line or double-click its card to edit the URI; Open source opens the original comment.
 - **Keep track of ideas.** Pin comments, add `#tags` and `[[wikilinks]]`, and mark follow-ups with `@todo`.
 - **Find connections.** Browse comments in `🐰 Aside Index.md`, explore links and tags with Thought Trail, and see attachments and URLs in Context.
-- **Ask an agent.** Mention `@codex`, `@claude`, `@cursor`, `@gemini`, or `@deepseek` for help on desktop.
+- **Ask an agent.** Mention `@codex`, `@grok`, `@kimi`, `@claude`, `@gemini`, or `@deepseek` for help on desktop.
+
+Select one Excalidraw group, including a nested group, to comment on it with the usual Add comment control. The comment follows the group as members change; ungrouping or removing every member makes it orphaned, and undo reconnects the same group. Clicking its comment reveals all current members.
 
 See [Context and connections](docs/context.md) for more detail.
 
@@ -52,7 +69,7 @@ For durable storage and sync across devices, use Aside with [Obsidian Sync](http
 
 ## Glossary
 
-- **Thread** — One Aside discussion attached to a file, a text selection, a Canvas card, or an Excalidraw element. It contains a first entry and any replies.
+- **Thread** — One Aside discussion attached to a file, a text selection, or a Canvas card. It contains a first entry and any replies.
 - **Entry** — One message in a thread. The first saved entry creates the thread; later entries are replies.
 - **Page note** — A thread attached to a whole file. Page notes work in supported file views, including those provided by viewer plugins. The generated Aside Index is not a page-note target.
 - **Anchored note** — A thread attached to a Markdown text selection or a Canvas card. Selecting the comment takes you back to its target.
@@ -67,7 +84,7 @@ For durable storage and sync across devices, use Aside with [Obsidian Sync](http
 | Add a comment or reply | Click **Add**. |
 | Save an edit | Click **Save**. |
 | Reply to a thread | Click **+** on a saved card. |
-| Ask a local agent | Mention `@codex`, `@claude`, `@cursor`, `@gemini`, or `@deepseek` in a new comment or reply, then click **Add**. |
+| Ask a local agent | Mention `@codex`, `@grok`, `@kimi`, `@claude`, `@gemini`, or `@deepseek` in a new comment or reply, then click **Add**. |
 | Link a note | Type `[[` to find or create a note. |
 | Add a tag | Type `#` and choose or create a tag. |
 | Reopen link or tag suggestions | Press `Tab` inside an unfinished `[[...` or `#...` token. |
@@ -78,7 +95,7 @@ For durable storage and sync across devices, use Aside with [Obsidian Sync](http
 
 ## Commands
 
-- **Aside: Add comment to selection** — Add an anchored comment to selected Markdown text, a Canvas card, or Excalidraw elements.
+- **Aside: Add comment to selection** — Add an anchored comment to selected Markdown text or a Canvas card.
 
 ## Optional agents and scripts
 
@@ -87,6 +104,7 @@ Install and sign in to your preferred local agent CLI, then turn on **Settings �
 `@deepseek` uses the model selected in your configured OpenCode CLI. Scripts let you run and schedule trusted local commands; only run scripts you trust.
 
 See [Agents and scripts](SCRIPTS.md) for setup and [Scripts and scheduling](docs/scripts.md) for automation.
+
 
 ## License
 
