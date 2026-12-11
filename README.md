@@ -6,8 +6,8 @@
 Aside
 </p>
 <p align="center">
-  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.116">
-    <img src="https://img.shields.io/badge/release-2.0.116-22c55e?style=flat-square" alt="Latest release">
+  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.117">
+    <img src="https://img.shields.io/badge/release-2.0.117-22c55e?style=flat-square" alt="Latest release">
   </a>
 </p>
 <p align="center">
@@ -43,7 +43,8 @@ Aside is a tool for thought. Add side notes to your Obsidian files, connect idea
 - **Comment beside your notes.** Add page notes to files, or attach comments to Markdown selections, Canvas cards, and Excalidraw elements or groups.
 - **Keep the full comment list available.** Selecting annotated Markdown highlights its comment without hiding other cards. Comment links reveal the requested entry, and clicking a sidebar card reveals its source while keeping the list available for editing and rearranging.
 - **Preview comments in Canvas.** Paste an Aside comment link on its own line in a text card to see its current content automatically. Double-click edits the Canvas card; **Open source** opens the original comment. No extra setup is needed.
-- **Preview linked comments in notes.** Paste an Aside comment URI on its own line to display its current selected passage and comment in Reading view or Live Preview. Move the cursor onto the line or double-click its card to edit the URI; Open source opens the original comment.
+- **Preview linked comments in notes.** Paste an Aside comment URI on its own line to display its current source passage and comment in Reading view or Live Preview. Move the cursor onto the line or double-click its card to edit the URI; Open source opens the original comment.
+- **See where a comment is used.** Source cards show **Used in N places**. Open the list to jump to a linked note location or Canvas card.
 - **Keep track of ideas.** Pin comments, add `#tags` and `[[wikilinks]]`, and mark follow-ups with `@todo`.
 - **Find connections.** Browse comments in `🐰 Aside Index.md`, explore links and tags with Thought Trail, and see attachments and URLs in Context.
 - **Ask an agent.** Mention `@codex`, `@grok`, `@kimi`, `@claude`, `@gemini`, or `@deepseek` for help on desktop.
@@ -75,7 +76,8 @@ For durable storage and sync across devices, use Aside with [Obsidian Sync](http
 - **Anchored note** — A thread attached to a Markdown text selection or a Canvas card. Selecting the comment takes you back to its target.
 - **Orphaned note** — An anchored thread whose original text or card can no longer be found. The conversation is preserved even when its anchor is missing.
 - **🐰 Aside Index.md** — The generated vault-wide comment index. It helps you browse your comments; it is not their primary storage.
-- **Thought Trail** — The relationship view that follows note links and connects files with shared note or side-note tags.
+- **Thought Trail** — All files follows Markdown notes on the main tree, with Canvas and Excalidraw drawings on dashed side branches without background fills. Drawings open directly and never connect unrelated note branches. Wikilinks follows wiki links between Markdown notes only. Tags connects files with shared note or side-note tags.
+- **Context Files** — Browse files and URLs together with one search and All/type filters. Includes Markdown wikilinks, drawings, attachments and links from included comments.
 
 ## Writing in Side Notes
 

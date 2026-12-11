@@ -20,7 +20,7 @@ Aside starts agent transports headlessly with non-interactive, permission-affect
 
 - The Codex app-server is a resident transport when compatible. It sets `approvalPolicy` to `never`, uses the `workspace-write` sandbox, and lists the run working directory plus, when distinct, the vault root as writable roots. Its one-shot fallback runs with `-s workspace-write`; Aside adds the vault root with `--add-dir` when needed.
 - Grok receives `--always-approve` and uses the vault root as its single working directory. Aside does not pass `--add-dir`, which some Grok backends reject during request setup. Install Grok Build and sign in with `grok login` before using `@grok`.
-- Kimi uses `kimi acp` with a fresh session for each request, including direct execution. Install [Kimi Code CLI](https://moonshotai.github.io/kimi-code/) with ACP support and run `kimi login` before using `@kimi`. Aside keeps Kimi's configured account, model, and permission rules; it does not enable `--auto` or `--yolo`. Tool approval requests are cancelled by the headless client. Image attachments use native ACP image blocks when supported.
+- Kimi uses `kimi acp` with a fresh session for each request, including direct execution. Install [Kimi Code CLI](https://moonshotai.github.io/kimi-code/) with ACP support and run `kimi login` before using `@kimi`. Aside keeps Kimi's configured account and model; it does not enable `--auto` or `--yolo`. The shared ACP client approves structured vault-local file diffs once after checking their paths, including symlinks. It rejects shell commands, outside-vault edits, and persistent grants; stale or cancelled sessions receive no approval. This permission check uses the provider's reported diffs and is not a filesystem sandbox. Image attachments use native ACP image blocks when supported.
 - Claude Code receives `--allowedTools WebSearch,Bash,Read,Write,Edit,Glob,Grep`.
 - Cursor is temporarily hidden from suggestions and selectors; existing mentions and replies are preserved. Its retained runtime receives `--force --trust --sandbox enabled`, using the workspace plus a vault `--add-dir` when needed.
 - Gemini uses ACP as a resident transport when compatible and receives `--skip-trust --sandbox --approval-mode yolo` with the vault directory.
@@ -57,6 +57,7 @@ The Scripts setting is an experience and execution control, not a sandbox or sec
 - Use `/update-script /script-name <request>` to ask the default agent to change an existing script.
 - Script commands use the **Default** agent from Settings. There is no per-card agent choice.
 - Open a PDF and use `/pdf-to-markdown` by itself to ask the default agent to create a sibling Markdown file.
+- PDF conversion is an editable built-in example at `🛠️ scripts/pdf-to-markdown.mjs`. Aside creates it when Scripts is enabled and preserves existing content. It appears under **Built-in example** in Run once; use `/update-script /pdf-to-markdown <request>` or edit its `prepare(request)` function to customize future conversions. Generate/retry uses the current file. The default omits PDF page marker comments, preserves faithful content, checks representative output, and cleans temporary files. Existing converted notes are unchanged. The built-in route still rejects non-PDF input, preserves existing sibling Markdown, and prevents concurrent conversion of the same destination. Invalid or conflicting example files require repair; Aside does not silently fall back to hidden conversion instructions.
 
 Script commands do not open an agent picker. Ordinary `@agent` mentions in non-script comments still work.
 
@@ -83,7 +84,7 @@ Use **Generate** on a local script reply to run the latest version against the c
 - Filenames cannot contain spaces. The filename without its extension becomes the command: `clean-citations.mjs` becomes `/clean-citations`.
 - Hidden files and filename stems ending in `.test` or `.spec` are ignored.
 - Command names are matched case-insensitively. Duplicate names are not runnable.
-- Aside's built-in names are reserved and not runnable as scripts, including `todo`, `codex`, `grok`, `kimi`, `claude`, `cursor`, `gemini`, `deepseek`, `create-script`, `update-script`, and `pdf-to-markdown`.
+- Aside's built-in names are reserved, including `todo`, `codex`, `grok`, `kimi`, `claude`, `cursor`, `gemini`, `deepseek`, `create-script`, `update-script`, and `pdf-to-markdown`. The canonical `🛠️ scripts/pdf-to-markdown.mjs` agent example is the supported exception; other files cannot replace a built-in command, and duplicate PDF command names block conversion until resolved.
 
 Aside keeps the live script registry current when eligible files are created, renamed, or deleted.
 
