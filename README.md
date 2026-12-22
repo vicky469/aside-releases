@@ -6,8 +6,8 @@
 Aside
 </p>
 <p align="center">
-  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.117">
-    <img src="https://img.shields.io/badge/release-2.0.117-22c55e?style=flat-square" alt="Latest release">
+  <a href="https://github.com/vicky469/aside-releases/releases/tag/2.0.118">
+    <img src="https://img.shields.io/badge/release-2.0.118-22c55e?style=flat-square" alt="Latest release">
   </a>
 </p>
 <p align="center">

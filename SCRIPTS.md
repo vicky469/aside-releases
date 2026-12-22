@@ -75,6 +75,8 @@ Use one vault script per comment. Instructions follow the command, for example `
 
 Older saved agent choices and leading `@agent` selectors are ignored when starting a script. Existing comment text and run history are preserved.
 
+Use **Generate** on a saved script command to run it again, even if the card has no run history. This includes `/create-script`, `/update-script`, and registered vault scripts.
+
 Use **Generate** on a local script reply to run the latest version against the current note again. For an agent-backed result, per-agent Generate reuses that card’s stored prompt and original agent without rerunning script preparation or resolving Default again. For a failed preparation, Generate starts a fresh preparation using current invocation context and source, resolving the current Default again.
 
 ## Supported Scripts
